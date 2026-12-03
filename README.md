@@ -15,7 +15,7 @@ Dibuat oleh **Jesse Hyper / jesshqi** — https://www.youtube.com/@satumenit1tau
 | 1 | **Panel Robot Presenter** | Panel judul + chip stat + gambar latar per scene + robot biru presenter + subtitle kata-per-kata sinkron + animasi gerak menyesuaikan tema | **Default channel** — video penjelasan/fakta apa pun | 80 dtk (~185 kata) |
 | 2 | **Presentasi AI Agent** | Robot anime prosedural + panel grafik presentasi per scene (perbandingan, diagram loop, chart, bar chart); tanpa subtitle karaoke | Video penjelasan bergaya presentasi | 62 dtk |
 | 3 | **Whiteboard (Lemo-Opuscar)** | Film pendek sepenuhnya lewat kode dalam 99 gaya (cat air, impasto, ukiyo-e, whiteboard, blueprint, teardown, ...) | Film bergaya visual khusus / whiteboard | Bebas |
-| 4 | **Full Animasi Background** | Latar animasi penuh beda tiap adegan + judul kuning outline hitam + subtitle karaoke + robot bobbing + satu ikon animasi per adegan + gerakan mikro tak pernah berhenti | Video yang mau terasa "hidup" penuh, atau saat diminta eksplisit | 70–80 dtk (5 adegan @10–13 dtk) |
+| 4 | **Full Animasi Background** | FULL ILUSTRASI/ANIMASI — latar digambar sendiri (prosedural kartun datar/vector atau FLUX gaya ilustrasi, BUKAN foto/fotorealistis, aman copyright), beda tiap adegan + judul kuning outline hitam + subtitle karaoke + robot bobbing + satu ikon animasi per adegan + gerakan mikro tak pernah berhenti | Video yang mau terasa "hidup" penuh, atau saat diminta eksplisit | 70–80 dtk (5 adegan @10–13 dtk) |
 
 Aturan umum semua konsep:
 
@@ -76,7 +76,7 @@ konsep-editing-video/
 ├── konsep-1-panel-robot-presenter/    SKILL.md + README.md + renderer + helper + contoh
 ├── konsep-2-presentasi-ai-agent/      SKILL.md + README.md + 2 renderer + naskah contoh
 ├── konsep-3-whiteboard-lemo-opuscar/  SKILL.md + README.md + scripts/setup.sh (wrapper saja)
-└── konsep-4-full-animasi-background/  SKILL.md + README.md + template generik make_konsep4.py
+└── konsep-4-full-animasi-background/  SKILL.md + README.md + template generik make_konsep4.py + draw_illu_bg.py (penggambar latar ilustrasi prosedural)
 ```
 
 ## Lisensi
