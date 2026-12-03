@@ -1,22 +1,33 @@
 #!/usr/bin/env python3
 """Short 1080x1920 KONSEP 4 — Full Animasi Background (template generik).
 
-5 adegan, hard cut, framing statis, judul kuning bold outline hitam,
-subtitle karaoke kata-per-kata (kata aktif kuning), robot bobbing/melambai/
-kedip + mulut ikut narasi, satu animasi ikon per adegan, gerakan mikro
-TIDAK PERNAH BERHENTI.
+DEFINISI RESMI (bos, 3 Des 2026): FULL ILUSTRASI/ANIMASI — 5 adegan,
+hard cut, framing statis, judul kuning bold outline hitam, subtitle
+karaoke kata-per-kata (kata aktif kuning), robot bobbing/melambai/kedip
++ mulut ikut narasi, satu animasi ikon per adegan, gerakan mikro TIDAK
+PERNAH BERHENTI. Latar WAJIB digambar (prosedural atau FLUX gaya
+ilustrasi), beda tiap adegan dan tiap video mengikuti tema/topik.
+JANGAN fotorealistis, JANGAN foto — rawan klaim copyright.
 
 ATURAN WAJIB (dari channel Satu Menit Tau):
-- Background tiap adegan BENAR-BENAR BERBEDA dan nyambung tema — BUKAN motif
-  yang sama hanya diganti warna. Pakai gambar latar (mis. FLUX) scene1-5.jpg;
-  gradasi datar di template ini hanya FALLBACK, bukan latar final.
+- Background tiap adegan BENAR-BENAR BERBEDA dan nyambung tema — BUKAN
+  motif yang sama hanya diganti warna. Latar default = ILUSTRASI
+  PROSEDURAL dari draw_illu_bg.py (illu-scene1-5.jpg). FLUX hanya opsi
+  cadangan dengan prompt WAJIB gaya "flat 2D vector illustration,
+  cartoon style, no photorealism, not a photo" (scene1-5.jpg); kuota
+  FLUX gratis Cloudflare 10.000 neurons/hari, reset 00:00 UTC
+  (= 07:00 WIB) — kalau habis, fallback gambar prosedural.
+  Gradasi datar di template ini hanya FALLBACK DARURAT, bukan latar final.
 - Warna pill menyesuaikan tema adegan + ukuran adaptif (font mengecil bila
   baris terlalu lebar; pill panjang dipecah jadi dua pill seimbang).
 - Gerakan mikro per adegan juga menyesuaikan tema (daun, salju, bara, ...).
 
 CARA PAKAI:
 1. Siapkan narration.wav (TTS) + narration-words.json (Whisper, timestamp
-   per kata) di folder yang sama, plus gambar latar scene1.jpg..scene5.jpg.
+   per kata) di folder yang sama, plus latar ilustrasi per adegan:
+   salin draw_illu_bg.py, tulis fungsi scene_<topik>_<n>() dari
+   primitifnya, jalankan `python3 draw_illu_bg.py` -> illu-scene1-5.jpg
+   (lihat contoh lengkap Vatikan di dalam file itu).
 2. Isi TITLES, PILLS, POSES di bawah (TODO) sesuai topikmu. SCENE_T dihitung
    otomatis: narasi dibagi 5 adegan sama rata — ubah manual bila tiap adegan
    butuh durasi beda (mis. adegan hook lebih pendek).
@@ -24,7 +35,13 @@ CARA PAKAI:
    sebagai contoh).
 4. Cek dulu:  python3 make_konsep4.py --sample   # 5 frame preview
 5. Render:   python3 make_konsep4.py            # -> kamu-harus-tau-konsep4.mp4
-Encode threads=1."""
+Encode threads=1.
+
+Template kerja terbaru untuk video baru (pola referensi): pola
+Vatikan-ilustrasi — make_vatikan_konsep4_ilustrasi.py + draw_illu_bg.py
+di ~/workspace/gemini-api-cli-test/vatikan-video/ (tidak ikut paket ini).
+File make_negara_tanpa_tentara_konsep4_v2.py adalah referensi historis
+video Negara Tanpa Tentara (masih latar foto-style) — jangan diubah."""
 
 import sys, math, random, subprocess, wave, struct, json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -109,9 +126,21 @@ def load_amp(path, nframes):
     a = [min(1.0, v / (mx * 0.75)) for v in rms]
     return [sum(a[max(0, i - 1):min(len(a), i + 2)]) / (min(len(a), i + 2) - max(0, i - 1)) for i, v in enumerate(a)]
 
-# ---------------- latar: gambar per adegan (WAJIB beda tiap adegan) ----------------
-# Revisi aturan: JANGAN motif yang sama di semua adegan hanya diganti warna.
-# Tiap adegan pakai gambar latar sendiri (mis. FLUX) yang nyambung temanya.
+# ---------------- latar: ILUSTRASI per adegan (WAJIB digambar, bukan foto) ----------------
+# Urutan prioritas latar adegan ke-i:
+#   1. illu-scene{i+1}.jpg — ilustrasi prosedural digambar sendiri
+#      (draw_illu_bg.py) — DEFAULT, paling aman copyright.
+#   2. scene{i+1}.jpg — FLUX gaya ilustrasi (prompt WAJIB "flat 2D vector
+#      illustration, cartoon style, no photorealism, not a photo").
+#      JANGAN pakai gambar fotorealistis / mirip foto Google di sini.
+#   3. generic_scene() dari draw_illu_bg — 5 latar ilustrasi sederhana
+#      (fallback bila topik belum digambar; ganti sebelum render final).
+#   4. Gradasi datar vgrad — FALLBACK DARURAT saja, bukan latar final.
+try:
+    from draw_illu_bg import generic_scene
+except ImportError:  # draw_illu_bg.py tidak ikut disalin ke folder video
+    generic_scene = None
+
 def vgrad(c1, c2):
     g = Image.new("RGB", (1, H))
     px = g.load()
@@ -120,7 +149,7 @@ def vgrad(c1, c2):
         px[0, y] = tuple(int(c1[i] + (c2[i] - c1[i]) * k) for i in range(3))
     return g.resize((W, H))
 
-# Gradasi fallback bila sceneN.jpg belum ada — JANGAN jadikan latar final.
+# Gradasi fallback darurat bila tidak ada latar ilustrasi sama sekali.
 FALLBACK = [vgrad((18, 52, 96), (24, 110, 130)),
             vgrad((34, 110, 60), (120, 200, 110)),
             vgrad((190, 225, 245), (240, 248, 255)),
@@ -128,18 +157,26 @@ FALLBACK = [vgrad((18, 52, 96), (24, 110, 130)),
             vgrad((255, 170, 100), (255, 205, 165))]
 
 def bg_for_scene(i):
-    """Latar adegan ke-i: utamakan scene{i+1}.jpg (cover penuh 1080x1920 +
-    gradasi gelap atas/bawah supaya judul & subtitle tetap terbaca)."""
-    path = f"scene{i + 1}.jpg"
-    try:
-        img = Image.open(path).convert("RGB")
-        iw, ih = img.size
-        scale = max(W / iw, H / ih)
-        img = img.resize((int(iw * scale) + 1, int(ih * scale) + 1), Image.LANCZOS)
-        x = (img.width - W) // 2; y = (img.height - H) // 2
-        img = img.crop((x, y, x + W, y + H)).convert("RGBA")
-    except FileNotFoundError:
-        img = FALLBACK[i].convert("RGBA")
+    """Latar adegan ke-i: ilustrasi prosedural dulu, lalu FLUX ilustrasi,
+    lalu adegan generik, terakhir gradasi darurat. Semua di-cover penuh
+    1080x1920 + gradasi gelap atas/bawah supaya judul & subtitle terbaca."""
+    img = None
+    for path in (f"illu-scene{i + 1}.jpg", f"scene{i + 1}.jpg"):
+        try:
+            img = Image.open(path).convert("RGB")
+            break
+        except FileNotFoundError:
+            continue
+    if img is None and generic_scene is not None:
+        img = Image.new("RGB", (W, H))
+        generic_scene(ImageDraw.Draw(img), i)
+    if img is None:
+        img = FALLBACK[i].convert("RGB")
+    iw, ih = img.size
+    scale = max(W / iw, H / ih)
+    img = img.resize((int(iw * scale) + 1, int(ih * scale) + 1), Image.LANCZOS)
+    x = (img.width - W) // 2; y = (img.height - H) // 2
+    img = img.crop((x, y, x + W, y + H)).convert("RGBA")
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
     for yy in range(0, 420):
