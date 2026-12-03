@@ -45,6 +45,13 @@ topik video; bukan copy mentah.
   dipecah jadi dua pill seimbang).
 - **Satu animasi ikon per adegan**, menyesuaikan tema (mis. globe
   berputar, kompas, kapal melintas, matahari terbit).
+- **Animasi latar (matahari, awan, partikel) itu OPSIONAL** (aturan bos
+  3 Des ~16:52) — posisi dan gerakannya harus menyesuaikan topik, dan
+  JANGAN menutupi/menghalangi pandangan audiens: tidak boleh menutupi
+  objek utama adegan, judul, pill, atau subtitle. Kalau tidak bisa
+  diposisikan dengan aman, HAPUS animasi latar itu (di Vatikan: awan
+  dihapus dari adegan 5 karena menutupi panel fresko, matahari
+  diperkecil dan dipindah ke pojok kanan atas yang kosong).
 - **Gerakan mikro per adegan juga menyesuaikan tema** (daun jatuh, salju,
   bara hangat naik, partikel, burung) — jangan motif yang sama di semua
   adegan.
